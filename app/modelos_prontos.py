@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 import sqlite3
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Any
 
 from . import db
@@ -1370,7 +1370,9 @@ def criar_banco_exemplo() -> dict[str, Any]:
     """
     destino = PASTA_DADOS / BANCO_EXEMPLO
     destino.parent.mkdir(parents=True, exist_ok=True)
-    agora = datetime.now().replace(microsecond=0)
+    from .gatilhos import agora_local
+
+    agora = agora_local().replace(microsecond=0)
 
     def quando(dias: float) -> str:
         return (agora - timedelta(days=dias)).strftime("%Y-%m-%d %H:%M:%S")

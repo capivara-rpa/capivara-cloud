@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import re
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
 from app import connectors, db, modelos_prontos
 from app.config import PASTA_DADOS
 from app.engine import executar_workflow
+from app.gatilhos import agora_local
 from app.modelos_catalogo import compilar
 from app.modelos_fichas import FICHAS
 
@@ -21,7 +22,7 @@ MODELOS_FICHAS, _, _ = compilar(FICHAS)
 
 def _valor_data(ficha) -> str:
     g = ficha.gatilho
-    agora = datetime.now()
+    agora = agora_local()
     if g.modo != "prazo":
         return agora.strftime("%Y-%m-%d %H:%M:%S")
     delta = timedelta(seconds=g.quantidade * _UNIDADES[g.unidade])

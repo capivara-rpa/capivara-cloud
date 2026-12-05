@@ -9,10 +9,11 @@ from openpyxl import Workbook, load_workbook
 from app import bancos, db, gatilhos
 from app.config import PASTA_DADOS, PASTA_SAIDAS
 from app.exemplos import _no
+from app.gatilhos import agora_local
 
 
 def _agora(dias: float = 0) -> str:
-    momento = datetime.now() - timedelta(days=dias)
+    momento = agora_local() - timedelta(days=dias)
     return momento.strftime("%Y-%m-%d %H:%M:%S")
 
 
@@ -386,7 +387,7 @@ def test_erro_do_gatilho_fica_registrado_no_estado():
 
 def test_prazo_antes_e_depois_com_filtro_dispara_uma_vez_por_data(loja):
     loja("CREATE TABLE faturas (id INTEGER PRIMARY KEY, nome TEXT, vence TEXT, status TEXT)")
-    hoje = datetime.now()
+    hoje = agora_local()
 
     def dia(deslocamento: int) -> str:
         return (hoje + timedelta(days=deslocamento)).strftime("%Y-%m-%d")
@@ -472,7 +473,7 @@ def test_registro_alterado_com_filtro_so_dispara_no_valor_escolhido(loja):
 def test_prazo_antes_pega_data_sem_horario_que_vence_hoje(loja):
     loja("CREATE TABLE contas (id INTEGER PRIMARY KEY, nome TEXT, vence TEXT)")
     loja(
-        "INSERT INTO contas (nome, vence) VALUES ('Ana', ?)", (datetime.now().strftime("%Y-%m-%d"),)
+        "INSERT INTO contas (nome, vence) VALUES ('Ana', ?)", (agora_local().strftime("%Y-%m-%d"),)
     )
     workflow = _fluxo(
         {

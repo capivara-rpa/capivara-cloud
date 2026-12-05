@@ -64,6 +64,12 @@ def _fuso() -> ZoneInfo:
         return ZoneInfo("America/Sao_Paulo")
 
 
+def agora_local() -> datetime:
+    """Agora no fuso do Cloud (``CAPIVARA_CLOUD_FUSO``), sem fuso: é assim que os bancos dos
+    clientes costumam guardar datas, e é assim que o gatilho compara (não no fuso da máquina)."""
+    return datetime.now(UTC).astimezone(_fuso()).replace(tzinfo=None)
+
+
 def _inteiro(valor: Any, padrao: int, minimo: int, maximo: int) -> int:
     try:
         return max(minimo, min(int(float(valor)), maximo))
