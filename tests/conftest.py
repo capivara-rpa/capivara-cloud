@@ -54,3 +54,22 @@ def cliente_anonimo():
 
     with TestClient(app) as test_client:
         yield test_client
+
+
+def montar_grafo(nos: list[tuple], ligacoes: list[tuple]) -> dict:
+    """Grafo no formato do Drawflow: nós ``(id, tipo, config)`` e ligações ``(de, saída, para)``."""
+    dados = {}
+    for id_no, tipo, config in nos:
+        dados[str(id_no)] = {
+            "id": int(id_no), "name": tipo, "data": {"tipo": tipo, "config": config},
+            "outputs": {},
+        }
+    for origem, saida, destino in ligacoes:
+        conexoes = dados[str(origem)]["outputs"].setdefault(f"output_{saida}", {"connections": []})
+        conexoes["connections"].append({"node": str(destino), "output": "input_1"})
+    return {"drawflow": {"Home": {"data": dados}}}
+
+
+@pytest.fixture
+def grafo():
+    return montar_grafo
