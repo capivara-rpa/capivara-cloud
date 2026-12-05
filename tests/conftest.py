@@ -57,16 +57,28 @@ def cliente_anonimo():
 
 
 def montar_grafo(nos: list[tuple], ligacoes: list[tuple]) -> dict:
-    """Grafo no formato do Drawflow: nós ``(id, tipo, config)`` e ligações ``(de, saída, para)``."""
+    """Grafo completo do Drawflow: nós ``(id, tipo, config)`` e ligações ``(de, saída, para)``."""
+    from app.connectors import CATALOGO_POR_TIPO
+
     dados = {}
-    for id_no, tipo, config in nos:
+    for posicao, (id_no, tipo, config) in enumerate(nos):
+        conector = CATALOGO_POR_TIPO.get(tipo, {})
         dados[str(id_no)] = {
-            "id": int(id_no), "name": tipo, "data": {"tipo": tipo, "config": config},
-            "outputs": {},
+            "id": int(id_no), "name": tipo, "class": "wf-acao", "html": "", "typenode": False,
+            "data": {"tipo": tipo, "nome": conector.get("nome", tipo), "config": config},
+            "inputs": {
+                f"input_{n + 1}": {"connections": []} for n in range(conector.get("entradas", 1))
+            },
+            "outputs": {
+                f"output_{n + 1}": {"connections": []} for n in range(conector.get("saidas", 1))
+            },
+            "pos_x": 60 + posicao * 250, "pos_y": 120 + (posicao % 2) * 90,
         }
     for origem, saida, destino in ligacoes:
-        conexoes = dados[str(origem)]["outputs"].setdefault(f"output_{saida}", {"connections": []})
-        conexoes["connections"].append({"node": str(destino), "output": "input_1"})
+        saidas = dados[str(origem)]["outputs"].setdefault(f"output_{saida}", {"connections": []})
+        saidas["connections"].append({"node": str(destino), "output": "input_1"})
+        entradas = dados[str(destino)]["inputs"].setdefault("input_1", {"connections": []})
+        entradas["connections"].append({"node": str(origem), "input": f"output_{saida}"})
     return {"drawflow": {"Home": {"data": dados}}}
 
 
